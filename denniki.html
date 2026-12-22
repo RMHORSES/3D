@@ -73,13 +73,13 @@ import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-const $=i=>document.getElementById(i),view=$('view'),D=3; // единица = 1 метр
+const $=i=>document.getElementById(i),view=$('view');let D=3; // единица = 1 метр
 
 // ---------- данные каталога ----------
-const ZINC=['Оцинковка','#b4babd',.78],PAINT=[ZINC,['Графит','#3b3f43',.25],['Черный','#17181a',.25],['Зеленый','#1f4233',.2],['Вишневый','#5a1c22',.2]];
-const WOODS=[['Натуральная лиственница','#d99a50'],['Орех','#9a5f33'],['Красное дерево','#a3431f'],['Темный дуб','#4b2c1c']];
+const ZINC=['Оцинковка','#ced2d4',.55],PAINT=[ZINC,['Графит','#3b3f43',.25],['Черный','#17181a',.25],['Зеленый','#1f4233',.2],['Вишневый','#5a1c22',.2]];
+const WOODS=[['Натуральная лиственница','#cf8628'],['Орех','#9a5f33'],['Красное дерево','#a3431f'],['Темный дуб','#4b2c1c']];
 const MODELS={
- comfort:{name:'«Комфорт»',w:[3,3.5,4],low:1.3,h:2.4,p:.05,bar:[.026,.08],post:1,slide:1,flap:1,frame:PAINT,fill:WOODS,fillL:'Дерево',
+ comfort:{name:'«Комфорт»',w:[3,3.5,4],low:1.395,h:2.545,lt:1300,p:.05,bar:[.026,.08],post:1,slide:1,flap:1,frame:PAINT,fill:WOODS,fillL:'Дерево',
   about:'Фасад и стенки стоят на несущих столбах. Дверь откатная, форточка открывается для общения с лошадью и кормления.',
   spec:[['Высота','2400 мм'],['Низ из дерева','1300 мм'],['Решетка','1100 мм, трубка 26 мм, шаг 80 мм'],['Каркас','профиль 50×50 мм, труба 51 мм'],['Столбы','108 мм'],['Дверь','откатная 1300×2400 мм, распашная как опция'],['Рельса двери','на высоте 2760 мм'],['Дерево','лиственница 43 мм, шип-паз, масло'],['Сталь','оцинкованная, порошковая покраска как опция'],['Кормушка','нержавеющая сталь, опция']]},
  plus:{name:'«Комфорт плюс»',w:[3,3.5,4],low:1.3,h:2.4,p:.05,bar:[.026,.08],post:1,arch:1,flap:1,frame:PAINT,fill:WOODS,fillL:'Дерево',
@@ -99,15 +99,15 @@ let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 function tex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(rep)t.repeat.set(...rep);return t}
 const woodT=tex(512,1024,(g,w,h)=>{
   g.fillStyle='#e9e2da';g.fillRect(0,0,w,h);
-  for(let i=0;i<620;i++){const x=rnd()*w,a=rnd();g.strokeStyle=a>.5?`rgba(255,250,240,${.12+rnd()*.22})`:`rgba(110,66,30,${.05+rnd()*.2})`;g.lineWidth=.6+rnd()*2.6;const k=rnd()*9;g.beginPath();g.moveTo(x,0);for(let y=0;y<=h;y+=64)g.lineTo(x+Math.sin(y/190+k)*7,y);g.stroke()}
-  for(let i=0;i<9;i++){const x=rnd()*w,y=rnd()*h,r=6+rnd()*9;for(let q=5;q>0;q--){g.strokeStyle=`rgba(92,48,18,${.16+.05*(5-q)})`;g.lineWidth=2;g.beginPath();g.ellipse(x,y,r*.5+q*3,r+q*6,0,0,7);g.stroke()}g.fillStyle='rgba(84,42,16,.62)';g.beginPath();g.ellipse(x,y,r*.6,r,0,0,7);g.fill()}});
+  for(let i=0;i<620;i++){const x=rnd()*w,a=rnd();g.strokeStyle=a>.5?`rgba(255,250,240,${.06+rnd()*.1})`:`rgba(110,66,30,${.03+rnd()*.1})`;g.lineWidth=.6+rnd()*2.6;const k=rnd()*9;g.beginPath();g.moveTo(x,0);for(let y=0;y<=h;y+=64)g.lineTo(x+Math.sin(y/190+k)*7,y);g.stroke()}
+  for(let i=0;i<2;i++){const x=rnd()*w,y=rnd()*h,r=6+rnd()*9;for(let q=5;q>0;q--){g.strokeStyle=`rgba(92,48,18,${.16+.05*(5-q)})`;g.lineWidth=2;g.beginPath();g.ellipse(x,y,r*.5+q*3,r+q*6,0,0,7);g.stroke()}g.fillStyle='rgba(84,42,16,.62)';g.beginPath();g.ellipse(x,y,r*.6,r,0,0,7);g.fill()}});
 const zincT=tex(256,256,(g,w)=>{g.fillStyle='#e2e4e5';g.fillRect(0,0,w,w);for(let i=0;i<900;i++){const v=205+rnd()*50|0;g.fillStyle=`rgba(${v},${v+2},${v+4},.5)`;g.beginPath();const x=rnd()*w,y=rnd()*w;for(let k=0;k<5;k++)g.lineTo(x+(rnd()-.5)*26,y+(rnd()-.5)*26);g.fill()}});
 const slabT=tex(512,512,(g,w)=>{g.fillStyle='#b8b9b8';g.fillRect(0,0,w,w);for(let i=0;i<16000;i++){const v=160+rnd()*50|0;g.fillStyle=`rgb(${v},${v},${v-2})`;g.fillRect(rnd()*w,rnd()*w,1+rnd()*2,1+rnd()*2)}},[.5,.5]);
 const roofT=tex(256,16,(g,w,h)=>{const q=g.createLinearGradient(0,0,w,0);for(let i=0;i<=8;i++)q.addColorStop(i/8,i%2?'#8b9195':'#d5d9db');g.fillStyle=q;g.fillRect(0,0,w,h)});
 const mk=o=>new T.MeshStandardMaterial({vertexColors:true,...o});
 const MAT={
  metal:mk({map:zincT,roughness:.42,metalness:.78,envMapIntensity:1}),
- bar:mk({map:zincT,color:'#c3c9cc',roughness:.34,metalness:.82,envMapIntensity:1.05}),
+ bar:mk({map:zincT,color:'#dfe2e4',roughness:.36,metalness:.55,envMapIntensity:1.05}),
  fill:mk({map:woodT,roughness:.62,envMapIntensity:.45}),
  dark:mk({color:'#1c1a19',roughness:.8,envMapIntensity:.4}),
  roof:mk({map:roofT,color:'#aeb5b9',roughness:.5,metalness:.4,side:T.DoubleSide,envMapIntensity:.7}),
@@ -126,15 +126,19 @@ function bx(x0,x1,y0,y1,z0,z1,s=1.6,ou=0,ov=0){const w=x1-x0,h=y1-y0,d=z1-z0,b=n
 const rod=(a,b,r,n=14)=>{a=new T.Vector3(...a);b=new T.Vector3(...b);const v=b.clone().sub(a),g=new T.CylinderGeometry(r,r,v.length(),n);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v.clone().normalize()));const m=a.add(b).multiplyScalar(.5);return g.translate(m.x,m.y,m.z)};
 const pipe=(pts,r,n=40)=>new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),n,r,12);
 // доски (или лист фанеры) по области с вырезами
-function boards(P,x0,x1,y0,y1,{hole,top,ply,th=.043,tag='wood'}={}){
+function boards(P,x0,x1,y0,y1,{hole,top,ply,th=.043,tag='wood',cut}={}){
   let rs=[[x0,x1,y0,y1]];
-  if(hole){const[a,b,c,d]=hole;rs=[[x0,a,y0,y1],[b,x1,y0,y1],[a,b,y0,c],[a,b,d,y1]].filter(r=>r[1]-r[0]>.004&&r[3]-r[2]>.004)}
+  if(hole){const[a,b,c,d]=hole;rs=[[x0,x1,y0,c],[x0,a,c,y1],[b,x1,c,y1],[a,b,d,y1]].filter(r=>r[1]-r[0]>.004&&r[3]-r[2]>.004)}
+  if(cut){const s=hole?hole[2]:.5;rs=[[x0,x1,y0,s]];if(hole){const[a,b,c,d]=hole;rs.push([x0,a,s,y1],[b,x1,s,y1],[a,b,s,c],[a,b,d,y1])}else rs.push([x0,x1,s,y1]);rs=rs.filter(r=>r[1]-r[0]>.004&&r[3]-r[2]>.004)}
   if(ply){for(const r of rs)P.add(tag,'fill',bx(r[0],r[1],r[2],r[3],-.006,.006,.3));return}
-  const n=Math.max(1,Math.round((x1-x0)/.135)),w=(x1-x0)/n;
+  const n=Math.max(1,Math.round((x1-x0)/BW)),w=(x1-x0)/n;
   for(let i=0;i<n;i++){const a=x0+i*w,b=a+w,v=.86+rnd()*.22,c=[v,v*(.97+rnd()*.04),v*(.95+rnd()*.05)],ou=rnd(),ov=rnd();
     if(top){const s=new T.Shape([new T.Vector2(a+.002,y0),new T.Vector2(b-.002,y0),new T.Vector2(b-.002,top(b)),new T.Vector2(a+.002,top(a))]),g=new T.ExtrudeGeometry(s,{depth:th,bevelEnabled:false}).translate(0,0,-th/2),u=g.attributes.uv;for(let k=0;k<u.count;k++)u.setXY(k,ou+u.getX(k)*1.6,ov+u.getY(k)*.96);
-      P.add(tag,'fill',g,c);P.add(tag,'fill',bx(b-.004,b+.004,y0,Math.min(top(a),top(b)),-.012,.012),[.35,.3,.28]);continue}
-    for(const r of rs){const p=Math.max(a,r[0]),q=Math.min(b,r[1]);if(q-p<.004)continue;P.add(tag,'fill',bx(p+.0025,q-.0025,r[2],r[3],-th/2,th/2,1.6,ou,ov),c);if(q<r[1]-.004)P.add(tag,'fill',bx(q-.003,q+.003,r[2],r[3],-th*.33,th*.33),[.3,.26,.24])}}
+      P.add(tag,'fill',g,c);P.add(tag,'fill',bx(b-.004,b+.004,y0,Math.min(top(a),top(b)),-.012,.012),[.42,.33,.26]);continue}
+    for(const r of rs){const p=Math.max(a,r[0]),q=Math.min(b,r[1]);if(q-p<.004)continue;
+      if(cut&&r[2]===y0){const s=new T.Shape([[a+.0025,y0],[b-.0025,y0],[b-.0025,r[3]],[a+.0025,r[3]]].map(k=>new T.Vector2(...k))),m=(a+b)/2,h=new T.Path(),R=.016;h.moveTo(m-R,.19);h.absarc(m,.19,R,Math.PI,0,false);h.lineTo(m+R,.42);h.absarc(m,.42,R,0,Math.PI,false);s.holes.push(h);
+        const g=new T.ExtrudeGeometry(s,{depth:th,bevelEnabled:false,curveSegments:8}).translate(0,0,-th/2),u=g.attributes.uv;for(let k=0;k<u.count;k++)u.setXY(k,ou+(u.getX(k)-a)*1.6,ov+u.getY(k)*.96);P.add('slots','fill',g,c)}
+      else P.add(tag,'fill',bx(p+.0025,q-.0025,r[2],r[3],-th/2,th/2,1.6,ou+(p-a)*1.6,ov+r[2]*.96),c);if(q<r[1]-.004)P.add(tag,'fill',bx(q-.003,q+.003,r[2],r[3],-th*.33,th*.33),[.4,.31,.24])}}
 }
 function bars(P,x0,x1,f0,f1,[d,step],skip){const n=Math.max(1,Math.round((x1-x0)/step)),w=(x1-x0)/n;for(let i=1;i<n;i++){const x=x0+i*w;let a=typeof f0=='function'?f0(x):f0,b=typeof f1=='function'?f1(x):f1;if(skip)[a,b]=skip(x,a,b);if(b-a>.03)P.add('bars','bar',rod([x,a,0],[x,b,0],d/2,10))}}
 function frame(P,x0,x1,ys,p,verts=1){const h=p/2;for(const y of ys)P.add('frame','metal',bx(x0,x1,y-h,y+h,-h,h));if(verts)for(const x of[x0+h,x1-h])P.add('frame','metal',bx(x-h,x+h,ys[0]-h,ys.at(-1)+h,-h,h))}
@@ -143,101 +147,103 @@ function band(P,x0,x1,y0,y1){ // металлическая планка с де
   h.moveTo(a,c-r);h.absarc(a,c,r,-Math.PI/2,Math.PI/2,true);h.lineTo(b,c+r);h.absarc(b,c,r,Math.PI/2,-Math.PI/2,true);h.closePath();s.holes.push(h);
   P.add('frame','metal',new T.ExtrudeGeometry(s,{depth:.052,bevelEnabled:false,curveSegments:14}).translate(0,0,-.026));P.add('wood','fill',bx(x0+.02,x1-.02,y0+.01,y1-.01,-.018,.018,1.2),[1.04,1.02,1]);
 }
+const bolts=(P,x0,x1,y0,y1)=>{for(const x of[x0+.028,x1-.028])for(const y of[y0+.05,y1-.05])P.add('frame','metal',rod([x,y,.024],[x,y,.034],.009,10))};
 const capsule=(w,h)=>{const s=new T.Shape(),r=w/2;s.moveTo(-r,-h/2+r);s.absarc(0,-h/2+r,r,Math.PI,0,false);s.lineTo(r,h/2-r);s.absarc(0,h/2-r,r,0,Math.PI,false);return s};
-function slots(P,x0,x1,plus){const n=Math.round((x1-x0)/.135),w=(x1-x0)/n;for(let i=plus?0:1;i<n;i++){const x=x0+(i+(plus?.5:0))*w;P.add('slots','dark',new T.ExtrudeGeometry(capsule(plus?.03:.014,plus?.26:.42),{depth:.046,bevelEnabled:false}).translate(x,plus?.3:.33,-.023))}}
-const blanket=(P,x0,x1,y,z)=>{P.add('blanket','metal',rod([x0,y,z+.09],[x1,y,z+.09],.012));for(const x of[x0+.04,x1-.04]){P.add('blanket','metal',bx(x-.02,x+.02,y-.1,y+.05,z,z+.012));P.add('blanket','metal',bx(x-.006,x+.006,y-.015,y+.015,z,z+.09))}};
-const post=(P,x,z,h)=>{P.add('post','metal',rod([x,0,z],[x,h,z],.054,28));P.add('post','metal',new T.CylinderGeometry(.045,.066,.05,28).translate(x,h+.02,z));P.add('post','metal',bx(x-.08,x+.08,0,.012,z-.08,z+.08))};
+function slots(P,x0,x1,plus){const n=Math.round((x1-x0)/BW),w=(x1-x0)/n;for(let i=plus?0:1;i<n;i++){const x=x0+(i+(plus?.5:0))*w;P.add('slots','dark',new T.ExtrudeGeometry(capsule(plus?.03:.018,plus?.26:.42),{depth:.046,bevelEnabled:false}).translate(x,plus?.3:.33,-.023))}}
+const blanket=(P,x0,x1,y,z)=>{P.add('blanket','metal',rod([x0,y,z+.09],[x1,y,z+.09],.012));for(const x of[x0+.04,x1-.04]){P.add('blanket','metal',bx(x-.016,x+.016,y-.12,y+.08,z,z+.01));P.add('blanket','metal',bx(x-.006,x+.006,y-.015,y+.015,z,z+.09))}};
+const post=(P,x,z,h,foot,flat)=>{const L=q=>new T.LatheGeometry(q.map(k=>new T.Vector2(...k)),32).translate(x,0,z);P.add('post','metal',rod([x,0,z],[x,h,z],.054,32));
+  if(!flat)P.add('post','metal',L([[.054,h-.09],[.061,h-.088],[.061,h+.02],[.057,h+.045],[.046,h+.06],[.025,h+.068],[0,h+.07]]));P.add('post','metal',L(foot?[[.084,0],[.084,.008],[.066,.026],[.054,.032]]:[[.057,0],[.057,.055],[.054,.057]]))};
 const hinge=(P,x,y,z)=>{P.add('hinge','metal',rod([x,y-.05,z],[x,y+.05,z],.017));P.add('hinge','metal',bx(x-.05,x+.07,y-.018,y+.018,z-.02,z-.006))};
 
-let world,anim=[];
+let world,anim=[],BW=.135;
 function build(){
   if(world){scene.remove(world);world.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()})}
   seed=11;world=new T.Group();scene.add(world);anim=[];
-  const M=MODELS[st.m],W=M.w.includes(st.w)?st.w:M.w.at(-1),n=st.row?3:1,{low,h,p,bar}=M;st.w=W;
-  const dw=M.slide||M.arch?1.3:1.2,wf=W-dw,ox=-W*n/2,bt=p/2,U=st.wood,ply=M.ply,th=ply?.012:M.p>.045?.043:.033;
+  const M=MODELS[st.m],w0=M.w.includes(st.w)?st.w:M.w.at(-1),W=w0+(M.post?.216:0),n=st.row?3:1,{low,h,p,bar}=M;st.w=w0;D=M.post?4.1:3;BW=M.arch?.2:M.slide?.155:.135;
+  const dw=M.slide?W*.474:M.arch?W*.364:1.2,wf=W-dw,ox=-W*n/2,bt=p/2,U=st.wood,ply=M.ply,th=ply?.012:M.p>.045?.043:.033;
   const move=(g,v)=>{g.userData.home=g.position.clone();g.userData.out=new T.Vector3(...v);anim.push(g)};
   // стенка: низ, верх решеткой или сплошной
   const wall=(P,w,side)=>{
-    const a=M.post?.056:0,b=w-a,ys=[bt+.02,low,h-bt];frame(P,a,b,ys,p);boards(P,a+p,b-p,ys[0]+bt,low-bt,{ply,th});
+    const c0=M.slide,a=c0?(side?-.025:.027):M.post?.056:0,b=c0?(side?w-.056:w-.027):w-a,ys=[bt+.02,low,h-bt];frame(P,a,b,ys,p);boards(P,a+p,b-p,ys[0]+bt,low-bt,{ply,th});
     if(U){boards(P,a+p,b-p,low+bt,h-p,{ply,th});return}
-    if(st.m==='plus'&&side){const f=x=>{const k=T.MathUtils.smoothstep((x-a)/(b-a),.22,.86);return low+.2+k*(h-low-.36)};boards(P,a+p,b-p,low+bt,0,{top:f,th});const pts=[];for(let i=0;i<=24;i++){const x=a+p+(b-a-2*p)*i/24;pts.push([x,f(x),0])}P.add('frame','metal',pipe(pts,.029,70));bars(P,a+p,b-p,f,h-p,bar);return}
-    if(st.m==='comfort'&&side){const c=b-.95;P.add('frame','metal',bx(c-bt,c+bt,low,h-bt,-bt,bt));boards(P,c+bt,b-p,low+bt,h-p,{th});bars(P,a+p,c-bt,low+bt,h-p,bar);return}
+    if(st.m==='plus'&&side){const wv=new T.SplineCurve([[0,2.27],[.12,2.23],[.26,2.03],[.44,1.65],[.6,1.5],[.8,1.51],[1,1.41]].map(q=>new T.Vector2(...q))).getPoints(240),f=x=>{const t=1-Math.min(1,Math.max(0,(x-a)/(b-a)));let i=1;while(i<240&&wv[i].x<t)i++;const A=wv[i-1],B=wv[i];return A.y+(B.y-A.y)*(t-A.x)/(B.x-A.x||1)};boards(P,a+p,b-p,low+bt,0,{top:f,th});const pts=[];for(let i=0;i<=24;i++){const x=a+p+(b-a-2*p)*i/24;pts.push([x,f(x),0])}P.add('frame','metal',pipe(pts,.029,70));bars(P,a+p,b-p,f,h-p,bar);return}
+    if(st.m==='comfort'&&side){const c=b-(b-a)*.365;P.add('frame','metal',bx(c-bt,c+bt,low,h-bt,-bt,bt));const m=(c+b)/2;boards(P,c+bt+.02,m,low+bt+.025,h-p-.025,{th:.05});boards(P,m,b-p-.02,low+bt+.025,h-p-.025,{th:.03});for(const y of[low+bt,h-p-.025])P.add('frame','metal',bx(c+bt,b-p,y,y+.025,-.02,.02));for(const x of[c+bt,b-p-.02])P.add('frame','metal',bx(x,x+.02,low+bt,h-p,-.02,.02));bars(P,a+p,c-bt,low+bt,h-p,bar);return}
     bars(P,a+p,b-p,low+bt,h-p,bar);
   };
   for(let i=0;i<n;i++){
     const X=ox+i*W,F=new T.Group();F.position.set(X,0,D/2);world.add(F);move(F,[0,0,1.5]);
     const P=new Part(F),a=M.post?.056:0,b=wf-(M.post?.056:0),y0=bt+.02;
     const wl=M.post?low-.22:low-bt; // верх досок
-    frame(P,a,b,M.post?[y0,h-bt]:[y0,low,h-bt],p);
-    const hole=M.flap?[a+p+.01,a+p+.6,.56,1.02]:0;
-    boards(P,a+p,b-p,y0+bt,wl,{ply,th,hole});
-    if(M.post){band(P,a,b,wl,low);slots(P,a+p,b-p,M.arch)}
+    const sp=M.post?.012:p;frame(P,a,b,M.post?[y0,h-bt]:[y0,low,h-bt],p,M.post?0:1);if(M.post)for(const x of[a,b-sp])P.add('frame','metal',bx(x,x+sp,y0-bt,h,-.025,.025));
+    const hole=M.flap?[a+.03,a+.69,wl-.48,wl]:0;
+    boards(P,a+sp,b-sp,y0+bt,wl,{ply,th,hole,cut:M.arch});
+    if(hole){P.add('frame','metal',bx(a,hole[0],hole[2],wl+.01,-.025,.025));if(M.slide)for(const x of[.11,.23])P.add('flap','metal',rod([hole[1]+x,wl-.13,0],[hole[1]+x,wl-.13,.034],.011,12));P.add('frame','metal',bx(a,hole[1]+.035,hole[2]-.035,hole[2],-.025,.025));P.add('frame','metal',bx(hole[1],hole[1]+.035,hole[2]-.035,wl+.01,-.025,.025))}
+    if(M.post){band(P,a,M.slide?b+.1:b,wl,low);if(M.arch)bolts(P,a,b,wl,low);M.arch||slots(P,a+sp,b-sp)}
     if(M.notch){const q=[a+p,a+p+.32,low+bt,low+.42];bars(P,a+p,b-p,low+bt,h-p,bar,(x,u,v)=>x<q[1]?[q[3],v]:[u,v]);P.add('feed','metal',bx(q[0],q[1]+.012,q[3]-.012,q[3]+.012,-.012,.012));P.add('feed','metal',bx(q[1]-.012,q[1]+.012,q[2],h-p,-.012,.012));blanket(P,.5,1.4,low-.14,.03)}
-    else bars(P,a+p,b-p,low+bt*(M.post?0:1),h-p,bar);
-    if(M.post){const ph=M.slide?2.8:2.5;if(!i)post(P,0,0,ph);post(P,wf,0,ph);post(P,W,0,ph)}
-    if(M.slide){P.add('rail','metal',rod([-.12,2.76,.12],[W+.12,2.76,.12],.0255,20));for(const x of[0,wf,W])P.add('rail','metal',bx(x-.03,x+.03,2.7,2.8,0,.12));P.add('rail','metal',rod([wf-.02,.0,.14],[wf-.02,.1,.14],.03));P.add('rail','metal',bx(wf-.07,wf+.03,0,.01,.05,.18))}
+    else bars(P,a+sp,b-sp,low+bt*(M.post?0:1),h-p,bar);
+    if(M.post){const ph=M.slide?2.8:2.5;const ft=M.arch;if(!i)post(P,0,0,ph,ft);post(P,wf,0,ph,ft);post(P,W,0,ph,ft)}
+    if(M.slide){P.add('rail','metal',rod([0,2.76,.1],[W,2.76,.1],.0255,20));for(const x of[0,wf,W])P.add('rail','metal',bx(x-.018,x+.018,2.742,2.778,.04,.1));P.add('rail','metal',rod([W-.12,h+.015,.1],[W-.12,2.74,.1],.012,12));P.add('rail','metal',rod([wf-.03,0,.1],[wf-.03,.13,.1],.022))}
     if(!M.post){for(const x of[bt,W-bt])P.add('frame','metal',bx(x-bt,x+bt,0,h,-bt,bt));P.add('frame','metal',bx(wf-bt,wf+bt,h-p,h,-bt,bt));P.add('frame','metal',bx(wf,W,h-.02,h+.02,-bt,bt));if(ply)for(const x of[bt,wf,W-bt])P.add('flange','metal',new T.CylinderGeometry(.13,.13,.012,28).translate(x,.006,0))}
     if(ply)for(const y of[.4,.9,1.4])for(const x of[a+p,b-p])P.add('frame','metal',bx(x-.03,x+.03,y-.022,y+.022,.006,.02));
     P.done();
     // форточка
-    if(hole){const g=new T.Group();g.position.set(hole[0],0,.03);F.add(g);const Q=new Part(g),w=hole[1]-hole[0],s=.03,[,,c,d]=hole;
+    if(hole){const g=new T.Group();g.position.set(hole[0]+.006,0,.012);F.add(g);const Q=new Part(g),w=hole[1]-hole[0]-.014,s=.035,c=hole[2]+.006,d=hole[3]-.006;
       for(const y of[c+s/2,d-s/2])Q.add('flap','metal',bx(0,w,y-s/2,y+s/2,-.02,.02));for(const x of[s/2,w-s/2])Q.add('flap','metal',bx(x-s/2,x+s/2,c,d,-.02,.02));boards(Q,s,w-s,c+s,d-s,{th:.03,tag:'flap'});
-      Q.add('flap','metal',bx(w-.17,w-.03,d-.14,d-.03,.012,.026));Q.add('flap','dark',bx(w-.15,w-.06,d-.105,d-.07,.026,.04));hinge(Q,0,c+.06,.03);hinge(Q,0,d-.06,.03);Q.done();g.userData.flap=1;world.userData.flaps=(world.userData.flaps||[]).concat(g)}
+      Q.add('flap','metal',bx(w-.24,w-s,d-.19,d-s,-.016,.02));Q.add('latch','bar',bx(w-.205,w-.05,d-.155,d-.05,.02,.022),[1.5,1.5,1.5]);Q.add('flap','dark',rod([w-.13,d-.1,.03],[w-.055,d-.1,.03],.006,10));Q.add('flap','dark',rod([w-.135,d-.115,.03],[w-.135,d-.085,.03],.007,10));Q.add('flap','metal',bx(w-.045,w+.05,c+.13,c+.27,.02,.034));for(const y of[c+.05,d-.05]){Q.add('hinge','metal',bx(-.1,.06,y-.014,y+.014,.034,.05));Q.add('hinge','metal',rod([-.012,y-.03,.042],[-.012,y+.03,.042],.014))}Q.done();g.userData.flap=1;world.userData.flaps=(world.userData.flaps||[]).concat(g)}
     // дверь
-    const g=new T.Group();g.position.set(wf,0,M.slide?.12:M.post?.02:0);F.add(g);const Q=new Part(g),L=M.slide?0:M.post?.085:bt+.012,R=dw-(M.slide?0:M.post?.085:p+.012),H=M.slide?2.4:M.arch?2.3:2.25,e=.05,q=M.post?.05:.036,qh=q/2;
-    const arch=M.arch?x=>2.2+.24*(1-((x-(L+R)/2)/((R-L)/2))**2):0,tp=arch?arch(L):H;
-    for(const x of[L+qh,R-qh])Q.add('door','metal',bx(x-qh,x+qh,e,tp,-qh,qh));
+    const g=new T.Group();g.position.set(wf,0,M.slide?.1:M.post?.02:0);F.add(g);const Q=new Part(g),L=M.slide?0:M.post?.085:bt+.012,R=dw-(M.slide?0:M.post?.085:p+.012),H=M.slide?h:M.arch?2.3:2.25,e=.05,q=M.post?.05:.036,qh=q/2;
+    const arch=M.arch?x=>2.3+.16*(1-((x-(L+R)/2)/((R-L)/2))**2):0,tp=arch?arch(L):H;
+    for(const x of[L+qh,R-qh])Q.add('door','metal',M.slide?rod([x,e,0],[x,tp,0],.0255,24):bx(x-qh,x+qh,e,tp,-qh,qh));
     for(const y of[e+qh].concat(arch?[]:[H-qh],M.post?[]:[low]))Q.add('door','metal',bx(L,R,y-qh,y+qh,-qh,qh));
-    if(arch){const pts=[];for(let k=0;k<=20;k++){const x=L+qh+(R-L-q)*k/20;pts.push([x,arch(x),0])}Q.add('door','metal',pipe(pts,.026,50))}
-    boards(Q,L+q,R-q,e+q,M.post?wl:low-qh,{ply,th});if(M.post){band(Q,L,R,wl,low);slots(Q,L+q,R-q,M.arch)}
+    if(arch){const pts=[];for(let k=0;k<=20;k++){const x=L+qh+(R-L-q)*k/20;pts.push([x,arch(x),0])}Q.add('door','metal',pipe(pts,.026,50));for(const k of[pts[0],pts[20]])Q.add('door','metal',new T.SphereGeometry(.026,16,12).translate(...k))}
+    boards(Q,L+q,R-q,e+q,M.post?wl:low-qh,{ply,th,cut:M.arch});if(M.post){band(Q,L,R,wl,low);M.arch||slots(Q,L+q,R-q)}
     const cx=(L+R)/2;let sk=0;
     if(M.notch){const hw=.3,by=low+.34;sk=(x,u,v)=>{const k=Math.abs(x-cx)/hw;return k<1?[u,Math.min(v,by+(v-by)*Math.max(0,(k-.18)/.82))]:[u,v]};Q.add('notch','metal',pipe([[cx-hw,H-q,0],[cx-hw*.6,H-.45,0],[cx-hw*.24,by+.06,0],[cx,by,0],[cx+hw*.24,by+.06,0],[cx+hw*.6,H-.45,0],[cx+hw,H-q,0]],.012,60))}
     bars(Q,L+q,R-q,low+(M.post?0:qh),arch||H-q,bar,sk);
-    if(M.slide){blanket(Q,.22,1.08,.98,.03);for(const x of[.28,1.02]){Q.add('rail','metal',rod([x,2.4,0],[x,2.7,0],.011));Q.add('rail','dark',new T.CylinderGeometry(.045,.045,.03,24).rotateX(Math.PI/2).translate(x,2.79,0));Q.add('rail','metal',bx(x-.045,x+.045,2.66,2.84,.02,.032))}Q.add('door','dark',bx(.045,.075,1.0,1.2,.03,.06))}
-    else{for(const y of arch?[.25,1.2,1.95]:[.2,low,H-.15])hinge(Q,L-.01,y,qh+.01);
-      if(M.arch){Q.add('door','metal',new T.TorusGeometry(.05,.011,10,28).translate(R-.13,(wl+low)/2,.035));Q.add('door','dark',new T.CylinderGeometry(.045,.045,.02,24).rotateX(Math.PI/2).translate(R-.13,(wl+low)/2,.03))}
+    if(M.slide){blanket(Q,.09,dw-.09,low-.3,.026);for(const x of[dw*.19,dw*.84]){Q.add('rail','metal',rod([x,h,0],[x,2.72,0],.012));Q.add('rail','metal',rod([x,2.62,0],[x,2.66,0],.024));Q.add('rail','metal',rod([x-.03,2.76,0],[x+.03,2.76,0],.034,20))}}
+    else{for(const y of arch?[.14,1.24,1.46,2.2]:[.2,low,H-.15])hinge(Q,L-.01,y,qh+.01);
+      if(M.arch){Q.add('door','metal',bx(R-.24,R-.04,wl+.02,low-.02,-.024,.0255));Q.add('door','metal',new T.TorusGeometry(.055,.013,12,28,Math.PI).rotateZ(Math.PI/2).translate(R-.1,(wl+low)/2,.036));for(const k of[-1,1])Q.add('door','metal',rod([R-.1,(wl+low)/2+k*.055,.036],[R-.04,(wl+low)/2+k*.055,.036],.013));Q.add('door','fill',new T.RingGeometry(.066,.082,28,1,Math.PI/2,Math.PI).translate(R-.1,(wl+low)/2,.0262));Q.add('door','metal',bx(R-.11,R+.01,e,e+.12,-.03,.03));Q.add('door','metal',bx(R-.02,R+.045,2.24,2.3,-.03,.03))}
       else{for(const y of[.14,low])Q.add('door','metal',rod([R-.13,y,qh+.018],[R+.05,y,qh+.018],.011));Q.add('door','metal',bx(R-.09,R-.075,low-.01,low+.07,qh,qh+.03))}
       if(ply)for(const y of[.45,1])for(const x of[L+q,R-q])Q.add('door','metal',bx(x-.03,x+.03,y-.022,y+.022,.006,.02))}
     Q.done();(world.userData.doors=world.userData.doors||[]).push(g);g.userData.x=wf;
     // задняя
-    const B=new T.Group();B.position.set(X+W,0,-D/2);B.rotation.y=Math.PI;world.add(B);move(B,[0,0,-1.3]);const K=new Part(B);wall(K,W,0);if(M.post){post(K,W,0,2.5);if(i===n-1)post(K,0,0,2.5)}if(ply)K.add('flange','metal',new T.CylinderGeometry(.13,.13,.012,28).translate(W,.006,0)).add('flange','metal',new T.CylinderGeometry(.13,.13,.012,28).translate(0,.006,0));K.done();
+    const B=new T.Group();B.position.set(X+W,0,-D/2);B.rotation.y=Math.PI;world.add(B);move(B,[0,0,-1.3]);const K=new Part(B);wall(K,W,0);if(M.arch){post(K,W,0,2.35,1,1);if(i===n-1)post(K,0,0,2.35,1,1);K.add('post','metal',bx(W-.054,W+.054,2.35,2.4,-.054,.054));if(i===n-1)K.add('post','metal',bx(-.054,.054,2.35,2.4,-.054,.054))}if(ply)K.add('flange','metal',new T.CylinderGeometry(.13,.13,.012,28).translate(W,.006,0)).add('flange','metal',new T.CylinderGeometry(.13,.13,.012,28).translate(0,.006,0));K.done();
   }
   for(let i=0;i<=n;i++){const S=new T.Group();S.position.set(ox+i*W,0,-D/2);S.rotation.y=-Math.PI/2;world.add(S);move(S,n>1?[0,0,0]:[i?1.4:-1.4,0,0]);const P=new Part(S);wall(P,D,1);P.done()}
   if(ply&&st.roof){const R=new T.Group();world.add(R);move(R,[0,1.1,0]);const P=new Part(R),x0=ox,x1=-ox,s=(2.75-3.25)/(D+0),yy=z=>3.25-(z<0?1:1)*(D/2-z)*.17;
     for(let i=0;i<=n;i++){const x=ox+i*W;for(const z of[D/2,-D/2])P.add('roof','metal',bx(x-.025,x+.025,2.3,yy(z)-.09,z-.025,z+.025));P.add('roof','metal',rod([x,yy(D/2+.7)-.06,D/2+.7],[x,yy(-D/2-.4)-.06,-D/2-.4],.03,8))}
     for(const z of[-1.6,-.5,.6,1.7])P.add('roof','metal',bx(x0-.3,x1+.3,yy(z)-.04,yy(z),z-.025,z+.025));
     const w=x1-x0+.7,l=D+1.3,g=new T.PlaneGeometry(w,l,Math.round(w*24),1),a=g.attributes.position,u=g.attributes.uv;for(let k=0;k<a.count;k++){a.setZ(k,Math.sin(a.getX(k)*2*Math.PI/.17)*.018);u.setXY(k,u.getX(k)*w/.34*.5,u.getY(k))}g.rotateX(-Math.PI/2).rotateX(-Math.atan(.17)).translate(0,yy(.2)+.035,.2);g.computeVertexNormals();P.add('roof','roof',g);P.done();R.children.forEach(o=>{if(o.userData.mat==='roof')o.castShadow=true})}
-  const fl=new Part(world);fl.add('floor','slab',bx(ox-.9,-ox+.9,-.08,0,-D/2-.7,D/2+1.9,1));fl.done();
-  world.userData.size=[W,n,h];colors();pose();marks();fit();
+  world.userData.size=[W,n,h];world.userData.wf=wf;world.userData.dw=dw;colors();pose();marks();fit();
 }
 function colors(){const M=MODELS[st.m],f=M.frame[st.frame]||M.frame[0],c=M.fill[st.fill]||M.fill[0];world.traverse(o=>{const k=o.userData.mat;if(k==='metal'){o.material.color.set(f[1]);o.material.metalness=f[2];o.material.map=f===ZINC?zincT:null;o.material.roughness=f===ZINC?.42:.5;o.material.envMapIntensity=f===ZINC?1:.6}if(k==='fill'){o.material.color.set(c[1]);o.material.map=M.ply?null:woodT;o.material.roughness=M.ply?.38:.62}})}
 function pose(){const M=MODELS[st.m];anim.forEach(g=>g.position.copy(g.userData.home).addScaledVector(g.userData.out,st.split));
-  world.userData.doors.forEach(g=>{if(M.slide)g.position.x=g.userData.x-st.door*(st.w-1.3>1.25?1.25:st.w-1.36);else g.rotation.y=-st.door*1.95});(world.userData.flaps||[]).forEach(g=>g.rotation.y=-st.flap*1.9)}
+  world.userData.doors.forEach(g=>{if(M.slide)g.position.x=g.userData.x-st.door*Math.min(world.userData.dw-.05,world.userData.wf-.03);else g.rotation.y=-st.door*1.95});(world.userData.flaps||[]).forEach(g=>g.rotation.y=-st.flap*1.9)}
 
 // ---------- подписи ----------
 let marksL=[],dimsL=[],active=-1;
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 function marks(){
   view.querySelectorAll('.dot,.dim').forEach(e=>e.remove());active=-1;
-  const M=MODELS[st.m],[W,n,h]=world.userData.size,x0=-W*n/2,wf=W-(M.post?1.3:1.2),F=anim[0],S=anim[2*n],dr=world.userData.doors[0],fp=world.userData.flaps?.[0],low=M.low;
-  const L=[['Дверь',M.slide?'Откатная, 1300×2400 мм. Не занимает место в проходе':M.arch?'Распашная, с аркой':'Распашная, 1200×2250 мм',dr,V(.62,M.notch?.6:low+.55,.05),['door','notch'],dr]];
+  const M=MODELS[st.m],[W,n,h]=world.userData.size,x0=-W*n/2,wf=world.userData.wf,dw=world.userData.dw,F=anim[0],S=anim[2*n],dr=world.userData.doors[0],fp=world.userData.flaps?.[0],low=M.low;
+  const L=[['Дверь',M.slide?'Откатная, 1300×2400 мм. Не занимает место в проходе':M.arch?'Распашная, с аркой':'Распашная, 1200×2250 мм',dr,V(dw/2,M.notch?.6:low+.55,.05),['door','notch'],dr]];
   if(M.ply)L.push(['Нижняя часть','Ламинированная фанера, высота 1500 мм',F,V(wf*.45,.8,.05),['wood']]);
-  else L.push(['Нижняя часть',`Лиственница, высота ${low*1000} мм`,F,V(wf*.72,.62,.05),['wood']]);
+  else L.push(['Нижняя часть',`Лиственница, высота ${M.lt||low*1000} мм`,F,V(wf*.72,.72,.05),['wood','slots']]);
   L.push(['Решетка',M.ply?'Высота 800 мм':`Трубка ${M.bar[0]*1000} мм, шаг ${M.bar[1]*1000} мм`,F,V(wf*.5,h-.35,.04),['bars']]);
   L.push(['Каркас',M.post?'Оцинкованный профиль 50×50 мм':'Оцинкованный профиль 40×40 мм',F,V(wf*.3,h-.02,.04),['frame']]);
-  if(M.post)L.push(['Несущие столбы','Диаметр 108 мм',F,V(0,2.2,.07),['post']]);
+  if(M.post)L.push(['Несущие столбы','Диаметр 108 мм',F,V(0,2.6,.07),['post']]);
   if(M.slide)L.push(['Рельса и ролики','На высоте 2760 мм',F,V(wf*.55,2.76,.15),['rail']]);
   if(fp)L.push(['Форточка','Для общения с лошадью и кормления',fp,V(.28,.79,.04),['flap'],fp]);
   if(M.post)L.push(['Прорези для воздуха','Проветривают денник у пола',F,V(wf*.4,.33,.05),['slots']]);
-  if(M.arch)L.push(['Волна на стенке','Плавный переход от дерева к решетке',S,V(2.55,low+.7,0),['frame'],S]);
+  if(M.arch)L.push(['Волна на стенке','Плавный переход от дерева к решетке',S,V(D*.8,low+.7,0),['frame'],S]);
   if(M.notch)L.push(['Вырез в двери','Лошадь может выглянуть в проход',dr,V(.6,low+.8,.03),['notch']],['Окно для корма','Проем в решетке фасада',F,V(.2,low+.22,.03),['feed']]);
-  if(M.slide||M.notch)L.push(['Попонодержатель','Штанга для попоны',M.slide?dr:F,M.slide?V(1,.98,.13):V(1.35,low-.14,.13),['blanket']]);
+  if(M.slide||M.notch)L.push(['Попонодержатель','Штанга для попоны',M.slide?dr:F,M.slide?V(dw/2,low-.3,.13):V(1.35,low-.14,.13),['blanket']]);
   if(M.ply){L.push(['Фланцы','Крепят щиты к основанию',F,V(wf,.03,.1),['flange']]);if(st.roof)L.push(['Навес','Стропильная система, тент или другая кровля',anim.at(-1),V(x0+W*.5,3.2,D/2+.6),['roof']])}
   $('list').innerHTML=L.map((l,i)=>`<li><button data-i="${i}"><i>${i+1}</i><span><b>${l[0]}</b>${l[1]}</span></button></li>`).join('');
   marksL=L.map((l,i)=>{const b=document.createElement('button');b.className='dot';b.textContent=i+1;b.dataset.i=i;b.setAttribute('aria-label',l[0]);b.onclick=()=>pick(i);view.append(b);return{b,o:l[2],p:l[3],tags:l[4],only:l[5]}});
   // размерные линии
   dimG.clear();dimsL=[];if(st.dims&&!st.split){const z=D/2+.75,xx=x0-.45,q=(a,b,t)=>{dimG.add(new T.Mesh(rod(a.toArray(),b.toArray(),.008,8),dimM));for(const e of[a,b])dimG.add(new T.Mesh(new T.SphereGeometry(.03,16,12).translate(e.x,e.y,e.z),dimM));const d=document.createElement('span');d.className='dim';d.textContent=t;view.append(d);dimsL.push({d,p:a.clone().add(b).multiplyScalar(.5)})};
-    q(V(x0,.02,z),V(x0+W,.02,z),W*1000+' мм');q(V(xx,0,D/2),V(xx,h,D/2),h*1000+' мм');q(V(-x0+.45,.02,-D/2),V(-x0+.45,.02,D/2),D*1000+' мм');q(V(x0+W+.12,0,D/2+.35),V(x0+W+.12,low,D/2+.35),low*1000+' мм')}
+    q(V(x0,.02,z),V(x0+W,.02,z),st.w*1000+' мм');const hh=M.slide?2.76:h,l0=M.lt?.07:0;q(V(xx,0,D/2),V(xx,hh,D/2),hh*1000+' мм');q(V(-x0+.45,.02,-D/2),V(-x0+.45,.02,D/2),(M.post?4000:D*1000)+' мм');q(V(x0+W+.12,l0,D/2+.35),V(x0+W+.12,M.lt?1.37:low,D/2+.35),(M.lt||low*1000)+' мм')}
 }
 function pick(i){active=active===i?-1:i;document.querySelectorAll('[data-i]').forEach(b=>{const on=+b.dataset.i===active;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   world.traverse(o=>{if(o.isMesh){o.material.emissive.set('#000');o.material.emissiveIntensity=1}});if(active<0)return;const m=marksL[active];(m.only||world).traverse(o=>{if(o.isMesh&&(m.tags.includes(o.userData.tag)||m.only&&m.tags[0]==='door')){o.material.emissive.set('#E1262D');o.material.emissiveIntensity=.42}})}
@@ -248,7 +254,7 @@ const btns=(id,l,cur,f)=>{$(id).innerHTML='';l.forEach(([t,v])=>{const b=documen
 const sws=(id,l,cur,f)=>{$(id).innerHTML='';l.forEach((c,i)=>{const b=document.createElement('button');b.className='sw';b.style.background=c[1];b.setAttribute('aria-label',c[0]);b.title=c[0];b.setAttribute('aria-pressed',cur===i);b.onclick=()=>f(i);$(id).append(b)})};
 function ui(){
   const M=MODELS[st.m],re=()=>{build();ui()};
-  btns('models',Object.entries(MODELS).map(([k,m])=>[m.name.replace(/[«»]/g,'').replace(/^./,c=>c.toUpperCase()),k]),st.m,k=>{Object.assign(st,{m:k,frame:0,fill:0,door:0,split:0,flap:0,wood:0,w:MODELS[k].w[Math.min(1,MODELS[k].w.length-1)]});re()});
+  btns('models',Object.entries(MODELS).map(([k,m])=>[m.name.replace(/[«»]/g,'').replace(/^./,c=>c.toUpperCase()),k]),st.m,k=>{Object.assign(st,{m:k,frame:0,fill:0,door:0,split:0,flap:0,wood:0,w:k==='plus'?4:k==='comfort'?3.5:3});re()});
   $('name').textContent=M.name;$('about').textContent=M.about;$('door').value=st.door*100;$('split').value=st.split*100;$('doorT').textContent=M.slide?'откатная':'распашная';
   $('wBox').hidden=M.w.length<2;btns('wSet',M.w.map(w=>[w*1000+' мм',w]),st.w,w=>{st.w=w;re()});
   $('fBox').hidden=M.frame.length<2;$('fT').textContent=(M.frame[st.frame][0]||'').toLowerCase();sws('fSet',M.frame,st.frame,i=>{st.frame=i;colors();ui()});
@@ -265,7 +271,7 @@ $('split').oninput=e=>{const was=st.split;st.split=e.target.value/100;pose();if(
 const scene=new T.Scene(),dimG=new T.Group(),dimM=new T.MeshBasicMaterial({color:'#E1262D'});scene.add(dimG);
 scene.add(new T.HemisphereLight('#ffffff','#a59a8c',.75));
 const sun=new T.DirectionalLight('#fff3e2',2.5);sun.position.set(-5,9,8);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-9,right:9,top:8,bottom:-7,near:.5,far:30});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.015;sun.shadow.radius=4;scene.add(sun);
-const grd=new T.Mesh(new T.PlaneGeometry(80,80).rotateX(-Math.PI/2),new T.ShadowMaterial({opacity:.16}));grd.position.y=-.081;grd.receiveShadow=true;scene.add(grd);
+const grd=new T.Mesh(new T.PlaneGeometry(80,80).rotateX(-Math.PI/2),new T.ShadowMaterial({opacity:.16}));grd.position.y=-.002;grd.receiveShadow=true;scene.add(grd);
 let fit=()=>{};
 let ren;try{ren=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})}catch(e){}
 if(ren){
@@ -278,7 +284,7 @@ if(ren){
   $('cams').innerHTML=Object.entries(VIEWS).map(([k,v])=>`<button class="b" data-v="${k}">${v[0]}</button>`).join('');
   $('cams').onclick=e=>{const k=e.target.dataset.v;if(k)to(k)};
   function to(k,now){cur=k;const v=VIEWS[k],q=k==='inside';$('logo').hidden=q;C.set(0,q?1.3:MODELS[st.m].ply&&st.roof?1.5:1.2,q?1.1:0);ctl.enableZoom=!q;go={s:new T.Spherical(q?2.35:dist*v[3],v[2],v[1]),f:q?68:32,k:now||calm?1:.09};document.querySelectorAll('#cams .b').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k))}
-  fit=()=>{const[W,n]=world.userData.size,r=ren.domElement,w=view.clientWidth,h=view.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;const t=Math.tan(T.MathUtils.degToRad(32)/2),tall=MODELS[st.m].ply&&st.roof?2.25:1.75;dist=Math.max((W*n/2+.95)/(t*cam.aspect),tall/t)+1.9;ctl.minDistance=.6;ctl.maxDistance=dist*2;cam.updateProjectionMatrix();to(cur,!ctl.userData);ctl.userData=1};
+  fit=()=>{const[W,n]=world.userData.size,r=ren.domElement,w=view.clientWidth,h=view.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;const t=Math.tan(T.MathUtils.degToRad(32)/2),tall=MODELS[st.m].ply&&st.roof?2.25:1.75;dist=Math.max((W*n/2+D*.36)/(t*cam.aspect),tall/t)+1.9;ctl.minDistance=.6;ctl.maxDistance=dist*2;cam.updateProjectionMatrix();to(cur,!ctl.userData);ctl.userData=1};
   ctl.addEventListener('start',()=>go=null);
   const ro=new ResizeObserver(()=>{if(world)fit()});ro.observe(view);
   const v=new T.Vector3(),sp=new T.Spherical();
